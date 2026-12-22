@@ -1,13 +1,14 @@
 <p align="center">
-  <a href="https://regelex.com"><img src="https://raw.githubusercontent.com/regelex/regelex/main/assets/banner.png" alt="Regelex: EU law, one call away" width="100%"></a>
+  <a href="https://regelex.com"><img src="https://raw.githubusercontent.com/regelex/regelex/main/assets/regelex.avif" alt="Regelex: 187,336 EU laws as a galaxy. Pick the AI Act, then see 1,216 consultation responses, 771 amendments, the 523 to 46 vote, the 2026 change to Article 4 and the laws it cites." width="100%"></a>
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/regelex/"><img src="https://img.shields.io/pypi/v/regelex?style=for-the-badge&logo=pypi&logoColor=white&label=pypi&color=1B45C4" alt="PyPI"></a>
-  <a href="https://www.npmjs.com/package/@regelex/sdk"><img src="https://img.shields.io/npm/v/%40regelex%2Fsdk?style=for-the-badge&logo=npm&logoColor=white&label=npm&color=1B45C4" alt="npm"></a>
-  <a href="https://github.com/regelex/regelex/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/regelex/regelex/ci.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=tests" alt="Tests"></a>
-  <a href="#use-it-from-claude-cursor-or-chatgpt"><img src="https://img.shields.io/badge/MCP-server-FFCC00?style=for-the-badge&logo=modelcontextprotocol&logoColor=black" alt="MCP server"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0F172A?style=for-the-badge" alt="MIT license"></a>
+  <a href="https://pypi.org/project/regelex/"><img src="https://img.shields.io/pypi/v/regelex?label=pypi&color=1B45C4&style=for-the-badge&labelColor=0F172A&logo=pypi&logoColor=FFCC00" alt="PyPI"></a>
+  <a href="https://www.npmjs.com/package/@regelex/sdk"><img src="https://img.shields.io/npm/v/%40regelex%2Fsdk?label=npm&color=1B45C4&style=for-the-badge&labelColor=0F172A&logo=npm&logoColor=FFCC00" alt="npm"></a>
+  <a href="https://github.com/regelex/regelex/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/regelex/regelex/ci.yml?label=tests&style=for-the-badge&labelColor=0F172A&logo=githubactions&logoColor=FFCC00" alt="Tests"></a>
+  <a href="#use-it-from-claude-cursor-or-chatgpt"><img src="https://img.shields.io/badge/MCP-ready-FFCC00?style=for-the-badge&labelColor=0F172A&logo=modelcontextprotocol&logoColor=FFCC00" alt="MCP server"></a>
+  <a href="#api-key"><img src="https://img.shields.io/badge/API_key-optional-1B45C4?style=for-the-badge&labelColor=0F172A" alt="No API key needed to start"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1B45C4?style=for-the-badge&labelColor=0F172A" alt="MIT license"></a>
 </p>
 
 <p align="center">
@@ -84,9 +85,119 @@ codex mcp add regelex --url https://regelex.com/mcp
 
 Any other MCP client: `https://regelex.com/mcp`. No key, no install.
 
-## Find your way around EU law
+## Walk through EU law
 
 Every record has an ID, and every ID leads to the next one.
+
+<p align="center"><img src="https://raw.githubusercontent.com/regelex/regelex/main/assets/map.png" alt="An EU law links to its consultation, proposal, amendments, MEPs, votes, national laws, judgments and wording by date" width="100%"></p>
+
+### From a name to the people who voted on it
+
+```python
+law = client.resolve("AI Act")["celex"]
+act = client.get_act(law, sections="")
+print(law, act["procedures"]["stated_on_the_act"][0]["procedure"])
+
+vote = client.search_votes(query="Artificial Intelligence Act")["votes"][0]
+roll_call = client.get_vote(vote["vote"])
+for group in roll_call["members"]["membership_stats"]["political_groups"]:
+    votes = {"favor": 0, "against": 0, **group["counts"]}
+    print(f"{group['label']:10} for {votes['favor']:3}   against {votes['against']:2}")
+```
+
+```text
+32024R1689 2021-0106
+ECR        for  38   against  8
+NI         for  20   against  7
+PPE        for 153   against  1
+S&D        for 129   against  0
+Verts/ALE  for  58   against  6
+ID         for  41   against  1
+Renew      for  80   against  2
+The Left   for   4   against 21
+```
+
+### From one amendment to the final law
+
+```python
+for step in client.trace(report="A-9-2023-0188", number=165)["steps"]:
+    if step["how"] != "unavailable":
+        print(f"{step['step']:31}{step['how']}")
+```
+
+```text
+amendment as tabled            stated
+document amended               stated
+amendment of the text adopted  our reading
+text adopted                   stated
+text adopted                   stated
+procedure                      stated
+final act                      stated
+changes                        stated
+```
+
+Every step says whether an official source states it or Regelex worked it out.
+
+### From a judgment to the law it struck down
+
+```python
+schrems_ii = client.resolve("ECLI:EU:C:2020:559")["celex"]
+kind = "court declares void by preliminary ruling"
+for link in client.get_relations(celex=schrems_ii, kind=kind)["links"]:
+    print(link["other"]["celex"], link["other"]["title"][:102])
+```
+
+```text
+32016D1250 Commission Implementing Decision (EU) 2016/1250 of 12 July 2016 pursuant to Directive 95/46/EC of the
+```
+
+### From an amending act to every place it changed
+
+```python
+omnibus = client.get_relations(celex="32026R1744", kind="changes", direction="out", limit=200)
+places = [link["other"]["place"] for link in omnibus["links"] if link["other"]["celex"] == law]
+print(len(places), "places in the AI Act")
+print(*places[30:35], sep="\n")
+```
+
+```text
+88 places in the AI Act
+article 4
+article 40, paragraph 2, unnumbered paragraph
+article 42, paragraph 3
+article 43, paragraph 3
+article 4a
+```
+
+### From a directive to 27 countries
+
+```python
+nis2 = client.get_transposition("32022L2555")
+print(nis2["transposition_deadlines"][0])
+print(*(f"{c['country_code']} {c['measure_count']}" for c in nis2["member_states"]))
+```
+
+```text
+2024-10-17
+AT 8 BE 2 BG 1 CY 1 CZ 83 DE 20 DK 10 EE 28 ES 0 FI 14 FR 15 GR 3 HR 2 HU 40 IE 0 IT 1 LT 22 LU 1 LV 2 MT 1 NL 3 PL 7 PT 2 RO 16 SE 13 SI 1 SK 9
+```
+
+National measures notified for NIS2. A zero means none is listed, not that no law exists.
+
+### From an AI answer to the truth
+
+```python
+quote = "The controller must delete all data within 30 days"
+print(client.check_citation("Article 17 GDPR", quote=quote)["quote_check"]["match_kind"])
+print(client.check_citation("Article 142 GDPR")["exists"])
+```
+
+```text
+not_found
+False
+```
+
+### Every ID and where it leads
 
 | Record | ID looks like | Get it with | Leads to |
 |---|---|---|---|
@@ -103,22 +214,6 @@ Every record has an ID, and every ID leads to the next one.
 | Anything else | any ID above | `get_relations` | everything linked to it |
 
 A CELEX number reads left to right: `3` legislation, `2024` year, `R` regulation (`L` directive, `D` decision), `1689` number.
-
-From a name to the vote that passed it:
-
-```python
-law = client.resolve("AI Act Article 4")
-celex, article = law["celex"], law["unit_address"]    # 32024R1689, art_4
-
-text = client.get_text(celex, address=article)["wording"]["text"]
-
-act = client.get_act(celex, sections="")
-reference = act["procedures"]["stated_on_the_act"][0]["procedure"]    # 2021-0106
-procedure = client.get_procedure(reference, sections="")
-
-vote = client.search_votes(query="Artificial Intelligence Act")["votes"][0]
-print(vote["date"], vote["favor"], vote["against"])    # 2024-03-13 523 46
-```
 
 ## What you can ask
 

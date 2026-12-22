@@ -325,12 +325,18 @@ class Operations:
         file: str,
         *,
         kind: str | None = None,
+        q: str | None = None,
+        offset: int | None = None,
+        preview: bool | None = None,
     ) -> dict[str, Any]:
         """One policy file and its dated events."""
         return self._get(
             "/api/v1/policy-file",
             file=file,
             kind=kind,
+            q=q,
+            offset=offset,
+            preview=preview,
         )
 
     def get_procedure(
@@ -365,6 +371,7 @@ class Operations:
         procedure: str | None = None,
         document: str | None = None,
         vote: str | None = None,
+        un_symbol: str | None = None,
         council_document: str | None = None,
         procedure_record: str | None = None,
         procedure_step: str | None = None,
@@ -394,6 +401,7 @@ class Operations:
             procedure=procedure,
             document=document,
             vote=vote,
+            un_symbol=un_symbol,
             council_document=council_document,
             procedure_record=procedure_record,
             procedure_step=procedure_step,
@@ -979,12 +987,18 @@ class AsyncOperations:
         file: str,
         *,
         kind: str | None = None,
+        q: str | None = None,
+        offset: int | None = None,
+        preview: bool | None = None,
     ) -> dict[str, Any]:
         """One policy file and its dated events."""
         return await self._get(
             "/api/v1/policy-file",
             file=file,
             kind=kind,
+            q=q,
+            offset=offset,
+            preview=preview,
         )
 
     async def get_procedure(
@@ -1019,6 +1033,7 @@ class AsyncOperations:
         procedure: str | None = None,
         document: str | None = None,
         vote: str | None = None,
+        un_symbol: str | None = None,
         council_document: str | None = None,
         procedure_record: str | None = None,
         procedure_step: str | None = None,
@@ -1048,6 +1063,7 @@ class AsyncOperations:
             procedure=procedure,
             document=document,
             vote=vote,
+            un_symbol=un_symbol,
             council_document=council_document,
             procedure_record=procedure_record,
             procedure_step=procedure_step,
