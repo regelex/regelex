@@ -4273,6 +4273,7 @@ class WP29Document(TypedDict):
 
 class WP29Preview(TypedDict):
     number: str
+    scope: str
     base: WP29Document
     publication: str | None
     before: str

@@ -1,6 +1,6 @@
 {
   "name": "@regelex/sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "EU law API: read, compare and cite the GDPR, the AI Act and the rest by article, date and language.",
   "keywords": ["eu-law", "eur-lex", "gdpr", "ai-act", "legal-tech", "legislation", "rag", "mcp"],
   "type": "module",

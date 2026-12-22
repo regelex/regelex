@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://regelex.com"><img src="https://assets.regelex.com/film-v1.avif" alt="Regelex: 187,336 EU laws as a galaxy. Pick the AI Act, then see 1,216 consultation responses, 771 amendments, the 523 to 46 vote, the 2026 change to Article 4 and the laws it cites." width="100%"></a>
+  <a href="https://regelex.com"><img src="https://assets.regelex.com/film-v2.avif" alt="Regelex: 187,336 EU laws as a galaxy. Pick the AI Act, then see 1,216 consultation responses, 771 amendments, the 523 to 46 vote, the 2026 change to Article 4 and the laws it cites." width="100%"></a>
 </p>
 
 <p align="center">
@@ -29,7 +29,7 @@
 ## Python
 
 ```bash
-pip install regelex
+uv add regelex
 ```
 
 ```python
@@ -56,7 +56,7 @@ Every answer is a typed dictionary, so your editor completes its fields. `AsyncR
 ## TypeScript
 
 ```bash
-npm install @regelex/sdk
+bun add @regelex/sdk
 ```
 
 ```ts

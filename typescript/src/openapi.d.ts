@@ -12188,6 +12188,8 @@ export interface components {
             number: string;
             /** Publication */
             publication: string | null;
+            /** Scope */
+            scope: string;
             /** Source */
             source: string;
         };

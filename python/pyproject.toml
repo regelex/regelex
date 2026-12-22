@@ -1,6 +1,6 @@
 [project]
 name = "regelex"
-version = "0.1.0"
+version = "0.1.1"
 description = "EU law API: read, compare and cite the GDPR, the AI Act and the rest by article, date and language."
 readme = "README.md"
 requires-python = ">=3.11"
