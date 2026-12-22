@@ -51,7 +51,7 @@ for part in change["diff"]:
   of AI literacy of their staff
 ```
 
-`AsyncRegelex` has the same methods.
+Every answer is a typed dictionary, so your editor completes its fields. `AsyncRegelex` has the same methods.
 
 ## TypeScript
 

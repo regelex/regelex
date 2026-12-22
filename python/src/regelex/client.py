@@ -13,6 +13,7 @@ from urllib.parse import quote
 import httpx
 
 from regelex._operations import AsyncOperations, Operations
+from regelex.generated import ChangesExportItem, NationalExportItem
 
 BASE_URL = "https://regelex.com"
 MAX_WAIT_SECONDS = 30.0
@@ -20,7 +21,10 @@ RETRYABLE = frozenset({429, 502, 503, 504})
 
 
 class RegelexError(Exception):
-    """The API answered with an error. `body` is its whole answer."""
+    """The API answered with an error, or could not be reached (`status` 0).
+
+    `body` is its whole answer.
+    """
 
     def __init__(self, status: int, body: dict[str, Any]) -> None:
         super().__init__(body.get("error") or f"HTTP {status}")
@@ -59,6 +63,11 @@ def _checked(response: httpx.Response) -> httpx.Response:
     raise RegelexError(response.status_code, body if isinstance(body, dict) else {})
 
 
+def _unreachable(error: httpx.TransportError) -> RegelexError:
+    reason = "timed out" if isinstance(error, httpx.TimeoutException) else "failed"
+    return RegelexError(0, {"error": f"The request to Regelex {reason}: {error}"})
+
+
 def _next_cursor(response: httpx.Response) -> str | None:
     if response.headers.get("x-regelex-has-more") != "true":
         return None
@@ -89,14 +98,22 @@ class Regelex(Operations):
 
     def _send(self, path: str, params: dict[str, Any]) -> httpx.Response:
         url, query = _request(path, params)
-        for attempt in range(self._max_retries):
-            response = self._http.get(url, params=query)
-            if response.status_code not in RETRYABLE:
+        for attempt in range(self._max_retries + 1):
+            try:
+                response = self._http.get(url, params=query)
+            except httpx.TimeoutException as error:
+                raise _unreachable(error) from error
+            except httpx.TransportError as error:
+                if attempt == self._max_retries:
+                    raise _unreachable(error) from error
+                time.sleep(2.0**attempt)
+                continue
+            if response.status_code not in RETRYABLE or attempt == self._max_retries:
                 return _checked(response)
             time.sleep(_wait_seconds(response, attempt))
-        return _checked(self._http.get(url, params=query))
+        raise AssertionError("unreachable")
 
-    def _get(self, path: str, **params: Any) -> dict[str, Any]:
+    def _get(self, path: str, **params: Any) -> Any:
         return self._send(path, params).json()
 
     def _export(self, path: str, cursor_name: str, params: dict[str, Any]) -> Iterator[Any]:
@@ -115,7 +132,7 @@ class Regelex(Operations):
         kind: str | None = None,
         subject_kind: str | None = None,
         cursor: str | None = None,
-    ) -> Iterator[dict[str, Any]]:
+    ) -> Iterator[ChangesExportItem]:
         """Changes to major EU acts and every act someone watches."""
         params = {"since": since, "kind": kind, "subject_kind": subject_kind, "cursor": cursor}
         return self._export("/api/v1/export/changes.ndjson", "cursor", params)
@@ -126,7 +143,7 @@ class Regelex(Operations):
         country: str | None = None,
         updated_since: str | None = None,
         after: str | None = None,
-    ) -> Iterator[dict[str, Any]]:
+    ) -> Iterator[NationalExportItem]:
         """Every national act Regelex holds."""
         params = {"country": country, "updated_since": updated_since, "after": after}
         return self._export("/api/v1/export/national.ndjson", "after", params)
@@ -156,14 +173,22 @@ class AsyncRegelex(AsyncOperations):
 
     async def _send(self, path: str, params: dict[str, Any]) -> httpx.Response:
         url, query = _request(path, params)
-        for attempt in range(self._max_retries):
-            response = await self._http.get(url, params=query)
-            if response.status_code not in RETRYABLE:
+        for attempt in range(self._max_retries + 1):
+            try:
+                response = await self._http.get(url, params=query)
+            except httpx.TimeoutException as error:
+                raise _unreachable(error) from error
+            except httpx.TransportError as error:
+                if attempt == self._max_retries:
+                    raise _unreachable(error) from error
+                await asyncio.sleep(2.0**attempt)
+                continue
+            if response.status_code not in RETRYABLE or attempt == self._max_retries:
                 return _checked(response)
             await asyncio.sleep(_wait_seconds(response, attempt))
-        return _checked(await self._http.get(url, params=query))
+        raise AssertionError("unreachable")
 
-    async def _get(self, path: str, **params: Any) -> dict[str, Any]:
+    async def _get(self, path: str, **params: Any) -> Any:
         return (await self._send(path, params)).json()
 
     async def _export(
@@ -186,7 +211,7 @@ class AsyncRegelex(AsyncOperations):
         kind: str | None = None,
         subject_kind: str | None = None,
         cursor: str | None = None,
-    ) -> AsyncIterator[dict[str, Any]]:
+    ) -> AsyncIterator[ChangesExportItem]:
         """Changes to major EU acts and every act someone watches."""
         params = {"since": since, "kind": kind, "subject_kind": subject_kind, "cursor": cursor}
         return self._export("/api/v1/export/changes.ndjson", "cursor", params)
@@ -197,7 +222,7 @@ class AsyncRegelex(AsyncOperations):
         country: str | None = None,
         updated_since: str | None = None,
         after: str | None = None,
-    ) -> AsyncIterator[dict[str, Any]]:
+    ) -> AsyncIterator[NationalExportItem]:
         """Every national act Regelex holds."""
         params = {"country": country, "updated_since": updated_since, "after": after}
         return self._export("/api/v1/export/national.ndjson", "after", params)

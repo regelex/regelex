@@ -14,13 +14,15 @@ export interface RegelexOptions {
   apiKey?: string;
   baseUrl?: string;
   maxRetries?: number;
+  /** Milliseconds before a request is given up. */
+  timeout?: number;
   fetch?: typeof fetch;
 }
 
 export class RegelexError extends Error {
   readonly code?: string;
 
-  /** `body` is the API's whole answer. */
+  /** `body` is the API's whole answer. `status` is 0 when Regelex could not be reached. */
   constructor(
     readonly status: number,
     readonly body: Record<string, any>,
@@ -42,6 +44,7 @@ export class Regelex extends Operations {
   #apiKey: string | undefined;
   #baseUrl: string;
   #maxRetries: number;
+  #timeout: number;
   #fetch: typeof fetch;
 
   constructor(options: RegelexOptions = {}) {
@@ -49,6 +52,7 @@ export class Regelex extends Operations {
     this.#apiKey = options.apiKey ?? globalThis.process?.env?.REGELEX_API_KEY;
     this.#baseUrl = options.baseUrl ?? "https://regelex.com";
     this.#maxRetries = options.maxRetries ?? 2;
+    this.#timeout = options.timeout ?? 30_000;
     this.#fetch = options.fetch ?? ((...args) => fetch(...args));
   }
 
@@ -66,7 +70,18 @@ export class Regelex extends Operations {
     const headers: HeadersInit = this.#apiKey ? { authorization: `Bearer ${this.#apiKey}` } : {};
 
     for (let attempt = 0; ; attempt++) {
-      const response = await this.#fetch(url, { headers });
+      const signal = AbortSignal.timeout(this.#timeout);
+      let response: Response;
+      try {
+        response = await this.#fetch(url, { headers, signal });
+      } catch (error) {
+        if (signal.aborted || attempt >= this.#maxRetries) {
+          const reason = signal.aborted ? "timed out" : "failed";
+          throw new RegelexError(0, { error: `The request to Regelex ${reason}: ${error}` });
+        }
+        await new Promise((resolve) => setTimeout(resolve, 2 ** attempt * 1000));
+        continue;
+      }
       if (response.ok) return response;
       if (!RETRYABLE.has(response.status) || attempt >= this.#maxRetries) {
         const body = await response.json().catch(() => null);

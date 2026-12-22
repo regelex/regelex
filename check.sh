@@ -28,5 +28,19 @@ cd "$out/python"
 uv build --quiet --out-dir "$out/dist"
 cd "$out"
 uv run --quiet --no-project --isolated --with "$out"/dist/*.whl --with pytest pytest -q python/tests
+cat > use.py <<'PY'
+from typing import assert_type
+
+from regelex import Regelex
+from regelex.types import CheckCitationResponse, VoteResponse
+
+client = Regelex()
+assert_type(client.check_citation("Article 17 GDPR"), CheckCitationResponse)
+assert_type(client.get_vote("1"), VoteResponse)
+assert_type(client.get_vote("1")["vote"], str)
+client.get_vote("1")["no_such_field"]  # type: ignore[typeddict-item]
+client.get_vote()  # type: ignore[call-arg]
+PY
+uv run --quiet --no-project --isolated --with "$out"/dist/*.whl --with mypy mypy --strict use.py
 
 if [ -n "${1:-}" ]; then mkdir -p "$1" && cp "$out"/*.tgz "$out"/dist/*.whl "$out"/dist/*.tar.gz "$1"; fi

@@ -2,11 +2,52 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
+
+from regelex.generated import (
+    ActRecordResponse,
+    ChangeLogResponse,
+    CheckCitationResponse,
+    CitationNeighbors,
+    CitationPath,
+    CommissionMeeting,
+    CommissionMeetings,
+    ComparisonResponse,
+    ConsultationDocumentResponse,
+    ConsultationResponse,
+    ConsultationsListResponse,
+    ConsultationSubmissionResponse,
+    CouncilDocumentResponse,
+    DocumentLinksResponse,
+    IdentifiedMember,
+    MemberProceduresPage,
+    MemberVotingSummary,
+    NationalActTextResponse,
+    NationalCoverageResponse,
+    NationalSearchResponse,
+    OrganisationResponse,
+    ParliamentDebateResponse,
+    ParliamentDocumentResponse,
+    PeopleResponse,
+    PolicyFileResponse,
+    PolicyFilesResponse,
+    ProcedureResponse,
+    ProceduresListResponse,
+    PublicStatusResponse,
+    RelationsResponse,
+    ResolveIdentifierResponse,
+    SearchResponse,
+    SharedCitationReferences,
+    TextResponse,
+    TraceFromEitherEnd,
+    TranspositionResponse,
+    VoteResponse,
+    VotesResponse,
+)
 
 
 class Operations:
-    def _get(self, path: str, **params: Any) -> dict[str, Any]:
+    def _get(self, path: str, **params: Any) -> Any:
         raise NotImplementedError
 
     def check_citation(
@@ -17,7 +58,7 @@ class Operations:
         on: str | None = None,
         quote: str | None = None,
         lang: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> CheckCitationResponse:
         """Check that a citation exists and a quote matches."""
         return self._get(
             "/api/v1/citations/check",
@@ -37,7 +78,7 @@ class Operations:
         to_date: str | None = None,
         changed_by: str | None = None,
         language: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> ComparisonResponse:
         """Word-by-word diff of a provision, by date or by amending act."""
         return self._get(
             "/api/v1/compare",
@@ -59,7 +100,7 @@ class Operations:
         date_to: str | None = None,
         offset: int | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> CommissionMeetings:
         """Commission lobby meetings."""
         return self._get(
             "/api/v1/commission-meetings",
@@ -78,7 +119,7 @@ class Operations:
         *,
         wording_date: str | None = None,
         sections: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> ActRecordResponse:
         """An act's metadata, status and versions."""
         return self._get(
             "/api/v1/act",
@@ -94,7 +135,7 @@ class Operations:
         *,
         link: str | None = None,
         offset: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> DocumentLinksResponse:
         """Documents an act links to, or that link to it."""
         return self._get(
             "/api/v1/links",
@@ -108,10 +149,10 @@ class Operations:
         self,
         work: str,
         *,
-        direction: str | None = None,
+        direction: Literal["incoming", "outgoing"] | None = None,
         limit: int | None = None,
         cursor: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> CitationNeighbors:
         """Documents cited by or citing a document."""
         return self._get(
             "/api/v1/citations/neighbors",
@@ -127,7 +168,7 @@ class Operations:
         to_work: str,
         *,
         max_hops: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> CitationPath:
         """Shortest citation path between two documents."""
         return self._get(
             "/api/v1/citations/shortest-path",
@@ -139,7 +180,7 @@ class Operations:
     def get_commission_meeting(
         self,
         meeting: str,
-    ) -> dict[str, Any]:
+    ) -> CommissionMeeting:
         """One Commission meeting."""
         return self._get(
             "/api/v1/commission-meeting",
@@ -156,7 +197,7 @@ class Operations:
         organisation: str | None = None,
         offset: int | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> ConsultationResponse:
         """A Have Your Say consultation."""
         return self._get(
             "/api/v1/consultation",
@@ -174,7 +215,7 @@ class Operations:
         document: str,
         *,
         unit: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> ConsultationDocumentResponse:
         """A consultation document's text."""
         return self._get(
             "/api/v1/consultation-document",
@@ -185,7 +226,7 @@ class Operations:
     def get_consultation_response(
         self,
         feedback_response: str,
-    ) -> dict[str, Any]:
+    ) -> ConsultationSubmissionResponse:
         """One organisation's response."""
         return self._get(
             "/api/v1/consultation-response",
@@ -197,7 +238,7 @@ class Operations:
         document: str,
         *,
         unit: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> CouncilDocumentResponse:
         """A Council document and its text."""
         return self._get(
             "/api/v1/council-document",
@@ -209,9 +250,16 @@ class Operations:
         self,
         person: str,
         *,
-        expand: str | None = None,
+        expand: Literal[
+            "procedures",
+            "procedures.evidence",
+            "memberships",
+            "procedures,memberships",
+            "procedures.evidence,memberships",
+        ]
+        | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> IdentifiedMember:
         """A Member of the European Parliament."""
         return self._get(
             "/api/v1/members/{person}",
@@ -227,7 +275,7 @@ class Operations:
         before: str | None = None,
         limit: int | None = None,
         sections: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> MemberProceduresPage:
         """Procedures a Member works on."""
         return self._get(
             "/api/v1/members/{person}/procedures",
@@ -242,7 +290,7 @@ class Operations:
         person: str,
         *,
         days: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> MemberVotingSummary:
         """How often a Member votes, and how."""
         return self._get(
             "/api/v1/members/{person}/voting-summary",
@@ -252,7 +300,7 @@ class Operations:
 
     def get_national_coverage(
         self,
-    ) -> dict[str, Any]:
+    ) -> NationalCoverageResponse:
         """National laws held, by country."""
         return self._get(
             "/api/v1/national/coverage",
@@ -264,7 +312,7 @@ class Operations:
         act: str,
         *,
         unit: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> NationalActTextResponse:
         """The text of a national law."""
         return self._get(
             "/api/v1/national/text",
@@ -282,7 +330,7 @@ class Operations:
         meetings_offset: int | None = None,
         responses_offset: int | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> OrganisationResponse:
         """An organisation in the Transparency Register."""
         return self._get(
             "/api/v1/organisation",
@@ -299,7 +347,7 @@ class Operations:
         document: str,
         *,
         language: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> ParliamentDebateResponse:
         """A plenary debate transcript."""
         return self._get(
             "/api/v1/parliament-debate",
@@ -312,7 +360,7 @@ class Operations:
         document: str,
         *,
         unit: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> ParliamentDocumentResponse:
         """A Parliament document and its text."""
         return self._get(
             "/api/v1/parliament-document",
@@ -324,11 +372,12 @@ class Operations:
         self,
         file: str,
         *,
-        kind: str | None = None,
+        kind: Literal["law", "linking", "parliament", "council", "commission", "other"]
+        | None = None,
         q: str | None = None,
         offset: int | None = None,
         preview: bool | None = None,
-    ) -> dict[str, Any]:
+    ) -> PolicyFileResponse:
         """One policy file and its dated events."""
         return self._get(
             "/api/v1/policy-file",
@@ -350,7 +399,7 @@ class Operations:
         offset: int | None = None,
         limit: int | None = None,
         vote: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> ProcedureResponse:
         """A lawmaking procedure: steps, amendments, votes, people."""
         return self._get(
             "/api/v1/procedure",
@@ -389,11 +438,11 @@ class Operations:
         plenary_session: str | None = None,
         commission_procedure: str | None = None,
         kind: str | None = None,
-        direction: str | None = None,
+        direction: Literal["out", "in"] | None = None,
         sections: str | None = None,
         offset: int | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> RelationsResponse:
         """Everything linked to one record."""
         return self._get(
             "/api/v1/relations",
@@ -431,7 +480,7 @@ class Operations:
         *,
         limit: int | None = None,
         other_work: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> SharedCitationReferences:
         """References two documents share."""
         return self._get(
             "/api/v1/citations/shared-references",
@@ -442,7 +491,7 @@ class Operations:
 
     def get_status(
         self,
-    ) -> dict[str, Any]:
+    ) -> PublicStatusResponse:
         """Service status and data freshness."""
         return self._get(
             "/api/v1/status",
@@ -455,10 +504,10 @@ class Operations:
         wording_date: str | None = None,
         address: str | None = None,
         sections: str | None = None,
-        edition: str | None = None,
+        edition: Literal["adopted"] | None = None,
         language: str | None = None,
         version: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> TextResponse:
         """The wording of an act or one provision, on a date, in 24 languages."""
         return self._get(
             "/api/v1/text",
@@ -476,7 +525,7 @@ class Operations:
         celex: str,
         *,
         country: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> TranspositionResponse:
         """National laws that implement a directive."""
         return self._get(
             "/api/v1/transposition",
@@ -487,7 +536,7 @@ class Operations:
     def get_vote(
         self,
         identifier: str,
-    ) -> dict[str, Any]:
+    ) -> VoteResponse:
         """One Parliament vote and how each Member voted."""
         return self._get(
             "/api/v1/votes/{identifier}",
@@ -502,9 +551,16 @@ class Operations:
         celex: str | None = None,
         subject_key: str | None = None,
         address: str | None = None,
-        kind: str | None = None,
+        kind: Literal[
+            "amendment_effect",
+            "consolidated_version",
+            "corrigendum",
+            "procedure_milestone",
+            "consultation_milestone",
+        ]
+        | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> ChangeLogResponse:
         """Changes to major EU acts and every act someone watches."""
         return self._get(
             "/api/v1/changes",
@@ -522,7 +578,7 @@ class Operations:
         *,
         offset: int | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> ConsultationsListResponse:
         """Consultations, newest first."""
         return self._get(
             "/api/v1/consultations",
@@ -532,7 +588,7 @@ class Operations:
 
     def list_policy_files(
         self,
-    ) -> dict[str, Any]:
+    ) -> PolicyFilesResponse:
         """Policy files by area."""
         return self._get(
             "/api/v1/policy-files",
@@ -543,7 +599,7 @@ class Operations:
         *,
         offset: int | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> ProceduresListResponse:
         """Lawmaking procedures, newest first."""
         return self._get(
             "/api/v1/procedures",
@@ -554,7 +610,7 @@ class Operations:
     def resolve(
         self,
         identifier: str,
-    ) -> dict[str, Any]:
+    ) -> ResolveIdentifierResponse:
         """Turn a URL, CELEX, ECLI or name into a record."""
         return self._get(
             "/api/v1/resolve",
@@ -568,10 +624,12 @@ class Operations:
         limit: int | None = None,
         language: str | None = None,
         only: str | None = None,
-        source: str | None = None,
-        jurisdiction: str | None = None,
+        source: Literal["eu-publications", "council", "parliament", "commission", "national"]
+        | None = None,
+        jurisdiction: Literal["EU", "AT", "DE", "DK", "ES", "FI", "FR", "NL", "PL", "SE"]
+        | None = None,
         include_historical: bool | None = None,
-    ) -> dict[str, Any]:
+    ) -> SearchResponse:
         """Search EU law by meaning or exact words."""
         return self._get(
             "/api/v1/search",
@@ -590,7 +648,7 @@ class Operations:
         *,
         country: str | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> NationalSearchResponse:
         """Search national laws."""
         return self._get(
             "/api/v1/national/search",
@@ -604,7 +662,7 @@ class Operations:
         query: str,
         *,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> PeopleResponse:
         """Find Members, Commissioners and organisations."""
         return self._get(
             "/api/v1/people",
@@ -621,8 +679,8 @@ class Operations:
         member: str | None = None,
         limit: int | None = None,
         offset: int | None = None,
-        position: str | None = None,
-    ) -> dict[str, Any]:
+        position: Literal["favor", "against", "abstention"] | None = None,
+    ) -> VotesResponse:
         """Find Parliament votes."""
         return self._get(
             "/api/v1/votes",
@@ -649,7 +707,7 @@ class Operations:
         lists_offset: int | None = None,
         records_offset: int | None = None,
         opinions_offset: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> TraceFromEitherEnd:
         """Follow an amendment into law, or a law back to its proposal."""
         return self._get(
             "/api/v1/trace",
@@ -668,7 +726,7 @@ class Operations:
 
 
 class AsyncOperations:
-    async def _get(self, path: str, **params: Any) -> dict[str, Any]:
+    async def _get(self, path: str, **params: Any) -> Any:
         raise NotImplementedError
 
     async def check_citation(
@@ -679,7 +737,7 @@ class AsyncOperations:
         on: str | None = None,
         quote: str | None = None,
         lang: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> CheckCitationResponse:
         """Check that a citation exists and a quote matches."""
         return await self._get(
             "/api/v1/citations/check",
@@ -699,7 +757,7 @@ class AsyncOperations:
         to_date: str | None = None,
         changed_by: str | None = None,
         language: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> ComparisonResponse:
         """Word-by-word diff of a provision, by date or by amending act."""
         return await self._get(
             "/api/v1/compare",
@@ -721,7 +779,7 @@ class AsyncOperations:
         date_to: str | None = None,
         offset: int | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> CommissionMeetings:
         """Commission lobby meetings."""
         return await self._get(
             "/api/v1/commission-meetings",
@@ -740,7 +798,7 @@ class AsyncOperations:
         *,
         wording_date: str | None = None,
         sections: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> ActRecordResponse:
         """An act's metadata, status and versions."""
         return await self._get(
             "/api/v1/act",
@@ -756,7 +814,7 @@ class AsyncOperations:
         *,
         link: str | None = None,
         offset: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> DocumentLinksResponse:
         """Documents an act links to, or that link to it."""
         return await self._get(
             "/api/v1/links",
@@ -770,10 +828,10 @@ class AsyncOperations:
         self,
         work: str,
         *,
-        direction: str | None = None,
+        direction: Literal["incoming", "outgoing"] | None = None,
         limit: int | None = None,
         cursor: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> CitationNeighbors:
         """Documents cited by or citing a document."""
         return await self._get(
             "/api/v1/citations/neighbors",
@@ -789,7 +847,7 @@ class AsyncOperations:
         to_work: str,
         *,
         max_hops: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> CitationPath:
         """Shortest citation path between two documents."""
         return await self._get(
             "/api/v1/citations/shortest-path",
@@ -801,7 +859,7 @@ class AsyncOperations:
     async def get_commission_meeting(
         self,
         meeting: str,
-    ) -> dict[str, Any]:
+    ) -> CommissionMeeting:
         """One Commission meeting."""
         return await self._get(
             "/api/v1/commission-meeting",
@@ -818,7 +876,7 @@ class AsyncOperations:
         organisation: str | None = None,
         offset: int | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> ConsultationResponse:
         """A Have Your Say consultation."""
         return await self._get(
             "/api/v1/consultation",
@@ -836,7 +894,7 @@ class AsyncOperations:
         document: str,
         *,
         unit: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> ConsultationDocumentResponse:
         """A consultation document's text."""
         return await self._get(
             "/api/v1/consultation-document",
@@ -847,7 +905,7 @@ class AsyncOperations:
     async def get_consultation_response(
         self,
         feedback_response: str,
-    ) -> dict[str, Any]:
+    ) -> ConsultationSubmissionResponse:
         """One organisation's response."""
         return await self._get(
             "/api/v1/consultation-response",
@@ -859,7 +917,7 @@ class AsyncOperations:
         document: str,
         *,
         unit: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> CouncilDocumentResponse:
         """A Council document and its text."""
         return await self._get(
             "/api/v1/council-document",
@@ -871,9 +929,16 @@ class AsyncOperations:
         self,
         person: str,
         *,
-        expand: str | None = None,
+        expand: Literal[
+            "procedures",
+            "procedures.evidence",
+            "memberships",
+            "procedures,memberships",
+            "procedures.evidence,memberships",
+        ]
+        | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> IdentifiedMember:
         """A Member of the European Parliament."""
         return await self._get(
             "/api/v1/members/{person}",
@@ -889,7 +954,7 @@ class AsyncOperations:
         before: str | None = None,
         limit: int | None = None,
         sections: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> MemberProceduresPage:
         """Procedures a Member works on."""
         return await self._get(
             "/api/v1/members/{person}/procedures",
@@ -904,7 +969,7 @@ class AsyncOperations:
         person: str,
         *,
         days: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> MemberVotingSummary:
         """How often a Member votes, and how."""
         return await self._get(
             "/api/v1/members/{person}/voting-summary",
@@ -914,7 +979,7 @@ class AsyncOperations:
 
     async def get_national_coverage(
         self,
-    ) -> dict[str, Any]:
+    ) -> NationalCoverageResponse:
         """National laws held, by country."""
         return await self._get(
             "/api/v1/national/coverage",
@@ -926,7 +991,7 @@ class AsyncOperations:
         act: str,
         *,
         unit: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> NationalActTextResponse:
         """The text of a national law."""
         return await self._get(
             "/api/v1/national/text",
@@ -944,7 +1009,7 @@ class AsyncOperations:
         meetings_offset: int | None = None,
         responses_offset: int | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> OrganisationResponse:
         """An organisation in the Transparency Register."""
         return await self._get(
             "/api/v1/organisation",
@@ -961,7 +1026,7 @@ class AsyncOperations:
         document: str,
         *,
         language: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> ParliamentDebateResponse:
         """A plenary debate transcript."""
         return await self._get(
             "/api/v1/parliament-debate",
@@ -974,7 +1039,7 @@ class AsyncOperations:
         document: str,
         *,
         unit: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> ParliamentDocumentResponse:
         """A Parliament document and its text."""
         return await self._get(
             "/api/v1/parliament-document",
@@ -986,11 +1051,12 @@ class AsyncOperations:
         self,
         file: str,
         *,
-        kind: str | None = None,
+        kind: Literal["law", "linking", "parliament", "council", "commission", "other"]
+        | None = None,
         q: str | None = None,
         offset: int | None = None,
         preview: bool | None = None,
-    ) -> dict[str, Any]:
+    ) -> PolicyFileResponse:
         """One policy file and its dated events."""
         return await self._get(
             "/api/v1/policy-file",
@@ -1012,7 +1078,7 @@ class AsyncOperations:
         offset: int | None = None,
         limit: int | None = None,
         vote: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> ProcedureResponse:
         """A lawmaking procedure: steps, amendments, votes, people."""
         return await self._get(
             "/api/v1/procedure",
@@ -1051,11 +1117,11 @@ class AsyncOperations:
         plenary_session: str | None = None,
         commission_procedure: str | None = None,
         kind: str | None = None,
-        direction: str | None = None,
+        direction: Literal["out", "in"] | None = None,
         sections: str | None = None,
         offset: int | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> RelationsResponse:
         """Everything linked to one record."""
         return await self._get(
             "/api/v1/relations",
@@ -1093,7 +1159,7 @@ class AsyncOperations:
         *,
         limit: int | None = None,
         other_work: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> SharedCitationReferences:
         """References two documents share."""
         return await self._get(
             "/api/v1/citations/shared-references",
@@ -1104,7 +1170,7 @@ class AsyncOperations:
 
     async def get_status(
         self,
-    ) -> dict[str, Any]:
+    ) -> PublicStatusResponse:
         """Service status and data freshness."""
         return await self._get(
             "/api/v1/status",
@@ -1117,10 +1183,10 @@ class AsyncOperations:
         wording_date: str | None = None,
         address: str | None = None,
         sections: str | None = None,
-        edition: str | None = None,
+        edition: Literal["adopted"] | None = None,
         language: str | None = None,
         version: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> TextResponse:
         """The wording of an act or one provision, on a date, in 24 languages."""
         return await self._get(
             "/api/v1/text",
@@ -1138,7 +1204,7 @@ class AsyncOperations:
         celex: str,
         *,
         country: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> TranspositionResponse:
         """National laws that implement a directive."""
         return await self._get(
             "/api/v1/transposition",
@@ -1149,7 +1215,7 @@ class AsyncOperations:
     async def get_vote(
         self,
         identifier: str,
-    ) -> dict[str, Any]:
+    ) -> VoteResponse:
         """One Parliament vote and how each Member voted."""
         return await self._get(
             "/api/v1/votes/{identifier}",
@@ -1164,9 +1230,16 @@ class AsyncOperations:
         celex: str | None = None,
         subject_key: str | None = None,
         address: str | None = None,
-        kind: str | None = None,
+        kind: Literal[
+            "amendment_effect",
+            "consolidated_version",
+            "corrigendum",
+            "procedure_milestone",
+            "consultation_milestone",
+        ]
+        | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> ChangeLogResponse:
         """Changes to major EU acts and every act someone watches."""
         return await self._get(
             "/api/v1/changes",
@@ -1184,7 +1257,7 @@ class AsyncOperations:
         *,
         offset: int | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> ConsultationsListResponse:
         """Consultations, newest first."""
         return await self._get(
             "/api/v1/consultations",
@@ -1194,7 +1267,7 @@ class AsyncOperations:
 
     async def list_policy_files(
         self,
-    ) -> dict[str, Any]:
+    ) -> PolicyFilesResponse:
         """Policy files by area."""
         return await self._get(
             "/api/v1/policy-files",
@@ -1205,7 +1278,7 @@ class AsyncOperations:
         *,
         offset: int | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> ProceduresListResponse:
         """Lawmaking procedures, newest first."""
         return await self._get(
             "/api/v1/procedures",
@@ -1216,7 +1289,7 @@ class AsyncOperations:
     async def resolve(
         self,
         identifier: str,
-    ) -> dict[str, Any]:
+    ) -> ResolveIdentifierResponse:
         """Turn a URL, CELEX, ECLI or name into a record."""
         return await self._get(
             "/api/v1/resolve",
@@ -1230,10 +1303,12 @@ class AsyncOperations:
         limit: int | None = None,
         language: str | None = None,
         only: str | None = None,
-        source: str | None = None,
-        jurisdiction: str | None = None,
+        source: Literal["eu-publications", "council", "parliament", "commission", "national"]
+        | None = None,
+        jurisdiction: Literal["EU", "AT", "DE", "DK", "ES", "FI", "FR", "NL", "PL", "SE"]
+        | None = None,
         include_historical: bool | None = None,
-    ) -> dict[str, Any]:
+    ) -> SearchResponse:
         """Search EU law by meaning or exact words."""
         return await self._get(
             "/api/v1/search",
@@ -1252,7 +1327,7 @@ class AsyncOperations:
         *,
         country: str | None = None,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> NationalSearchResponse:
         """Search national laws."""
         return await self._get(
             "/api/v1/national/search",
@@ -1266,7 +1341,7 @@ class AsyncOperations:
         query: str,
         *,
         limit: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> PeopleResponse:
         """Find Members, Commissioners and organisations."""
         return await self._get(
             "/api/v1/people",
@@ -1283,8 +1358,8 @@ class AsyncOperations:
         member: str | None = None,
         limit: int | None = None,
         offset: int | None = None,
-        position: str | None = None,
-    ) -> dict[str, Any]:
+        position: Literal["favor", "against", "abstention"] | None = None,
+    ) -> VotesResponse:
         """Find Parliament votes."""
         return await self._get(
             "/api/v1/votes",
@@ -1311,7 +1386,7 @@ class AsyncOperations:
         lists_offset: int | None = None,
         records_offset: int | None = None,
         opinions_offset: int | None = None,
-    ) -> dict[str, Any]:
+    ) -> TraceFromEitherEnd:
         """Follow an amendment into law, or a law back to its proposal."""
         return await self._get(
             "/api/v1/trace",

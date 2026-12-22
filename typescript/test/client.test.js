@@ -37,6 +37,35 @@ test("client", async () => {
   );
 });
 
+test("a dropped connection is retried and a timeout is not", async () => {
+  let calls = 0;
+  const flaky = new Regelex({
+    fetch: async () => {
+      if (++calls === 1) throw new TypeError("fetch failed");
+      return Response.json({ ok: true });
+    },
+  });
+  assert.deepEqual(await flaky.getStatus(), { ok: true });
+  assert.equal(calls, 2);
+
+  let slowCalls = 0;
+  const slow = new Regelex({
+    timeout: 20,
+    fetch: (_, { signal }) => {
+      slowCalls++;
+      const alive = setTimeout(() => {}, 1000);
+      return new Promise((_, reject) =>
+        signal.addEventListener("abort", () => (clearTimeout(alive), reject(signal.reason))),
+      );
+    },
+  });
+  await assert.rejects(
+    slow.getStatus(),
+    (error) => error instanceof RegelexError && error.status === 0 && /timed out/.test(error.message),
+  );
+  assert.equal(slowCalls, 1);
+});
+
 test("webhook", async () => {
   const header = await signWebhookPayload("{}", "secret", 1000);
   assert(await verifyWebhookSignature("{}", header, "secret", { now: 1000 }));

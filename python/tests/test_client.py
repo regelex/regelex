@@ -48,6 +48,24 @@ def test_sync():
         assert (error.value.status, error.value.code) == (404, "not_found")
 
 
+def test_dropped_connection_is_retried_and_timeout_is_not():
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        if "status" in request.url.path and len(calls) == 1:
+            raise httpx.ConnectError("reset")
+        if "status" in request.url.path:
+            return httpx.Response(200, json={"ok": True})
+        raise httpx.ReadTimeout("slow")
+
+    with Regelex(transport=httpx.MockTransport(handler)) as client:
+        assert client.get_status() == {"ok": True}
+        with pytest.raises(RegelexError, match="timed out") as error:
+            client.get_act("32016R0679")
+    assert (error.value.status, len(calls)) == (0, 3)
+
+
 def test_async():
     async def run():
         async with AsyncRegelex(transport=httpx.MockTransport(answer([]))) as client:
