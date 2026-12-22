@@ -1,11 +1,12 @@
 <p align="center">
-  <a href="https://regelex.com"><img src="https://raw.githubusercontent.com/regelex/regelex/main/assets/regelex.avif" alt="Regelex: 187,336 EU laws as a galaxy. Pick the AI Act, then see 1,216 consultation responses, 771 amendments, the 523 to 46 vote, the 2026 change to Article 4 and the laws it cites." width="100%"></a>
+  <a href="https://regelex.com"><img src="https://assets.regelex.com/film-v1.avif" alt="Regelex: 187,336 EU laws as a galaxy. Pick the AI Act, then see 1,216 consultation responses, 771 amendments, the 523 to 46 vote, the 2026 change to Article 4 and the laws it cites." width="100%"></a>
 </p>
 
 <p align="center">
   <a href="https://pypi.org/project/regelex/"><img src="https://img.shields.io/pypi/v/regelex?label=pypi&color=1B45C4&style=for-the-badge&labelColor=0F172A&logo=pypi&logoColor=FFCC00" alt="PyPI"></a>
   <a href="https://www.npmjs.com/package/@regelex/sdk"><img src="https://img.shields.io/npm/v/%40regelex%2Fsdk?label=npm&color=1B45C4&style=for-the-badge&labelColor=0F172A&logo=npm&logoColor=FFCC00" alt="npm"></a>
   <a href="https://github.com/regelex/regelex/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/regelex/regelex/ci.yml?label=tests&style=for-the-badge&labelColor=0F172A&logo=githubactions&logoColor=FFCC00" alt="Tests"></a>
+  <a href="https://claude.ai/directory/connectors/regelex"><img src="https://img.shields.io/badge/Claude-directory-D97757?style=for-the-badge&labelColor=0F172A&logo=claude&logoColor=D97757" alt="Regelex in the Claude connectors directory"></a>
   <a href="#use-it-from-claude-cursor-or-chatgpt"><img src="https://img.shields.io/badge/MCP-ready-FFCC00?style=for-the-badge&labelColor=0F172A&logo=modelcontextprotocol&logoColor=FFCC00" alt="MCP server"></a>
   <a href="#api-key"><img src="https://img.shields.io/badge/API_key-optional-1B45C4?style=for-the-badge&labelColor=0F172A" alt="No API key needed to start"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1B45C4?style=for-the-badge&labelColor=0F172A" alt="MIT license"></a>
@@ -75,6 +76,7 @@ Fully typed. No dependencies.
 
 ## Use it from Claude, Cursor or ChatGPT
 
+<a href="https://claude.ai/directory/connectors/regelex"><img src="https://img.shields.io/badge/Add_to-Claude-D97757?style=for-the-badge&logo=claude&logoColor=white" alt="Add to Claude"></a>
 <a href="https://cursor.com/en/install-mcp?name=regelex&config=eyJ1cmwiOiJodHRwczovL3JlZ2VsZXguY29tL21jcCJ9"><img src="https://img.shields.io/badge/Add_to-Cursor-000000?style=for-the-badge&logo=cursor&logoColor=white" alt="Add to Cursor"></a>
 <a href="https://insiders.vscode.dev/redirect/mcp/install?name=regelex&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fregelex.com%2Fmcp%22%7D"><img src="https://img.shields.io/badge/Add_to-VS_Code-0098FF?style=for-the-badge" alt="Add to VS Code"></a>
 
