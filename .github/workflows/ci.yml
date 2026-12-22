@@ -45,7 +45,7 @@ jobs:
           node-version: 24
           package-manager-cache: false
           registry-url: https://registry.npmjs.org
-      - run: npm publish packages/*.tgz --provenance --access public
+      - run: npm publish ./packages/*.tgz --provenance --access public
       - run: pipx run uv publish --trusted-publishing always packages/*.whl packages/*.tar.gz
       - run: gh release create "$GITHUB_REF_NAME" packages/* --generate-notes --repo "$GITHUB_REPOSITORY"
         env:
