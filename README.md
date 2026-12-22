@@ -12,6 +12,7 @@
 
 <p align="center">
   <b>The EU law API for Python, TypeScript and AI agents.</b><br>
+  Legislation, amendments, votes, consultations, case law and national law, as JSON or over MCP.<br>
   Read, compare and cite the GDPR, the AI Act and the rest: by article, by date, in 24 languages.<br>
   <b>No API key needed to start.</b>
 </p>
@@ -83,6 +84,42 @@ codex mcp add regelex --url https://regelex.com/mcp
 
 Any other MCP client: `https://regelex.com/mcp`. No key, no install.
 
+## Find your way around EU law
+
+Every record has an ID, and every ID leads to the next one.
+
+| Record | ID looks like | Get it with | Leads to |
+|---|---|---|---|
+| Name, link or citation | `AI Act Article 4` | `resolve` | the act's CELEX number |
+| Act (regulation, directive, decision) | `32024R1689` | `get_act` | versions, articles, its procedure |
+| Article, paragraph, annex | `art_4`, `art_6.par_1.pnt_a`, `anx_III` | `get_text` | wording on any date, in 24 languages |
+| Amendment to an act | `changed_by="32026R1744"` | `compare` | a word-by-word diff |
+| Legislative procedure | `2021/0106(COD)` | `get_procedure` | proposal, amendments, votes, final act |
+| Parliament vote | `MTG-PL-2024-03-13-DEC-166051` | `get_vote` | how each MEP voted |
+| MEP, Commissioner, lobbyist | `Dragoş Tudorache` | `search_people` | their files, votes and meetings |
+| Public consultation | `12527` | `get_consultation` | who answered, and what they said |
+| Court judgment | `ECLI:EU:C:2020:559` | `resolve` | the judgment and the law it cites |
+| National law | `32022L2555` | `get_transposition` | the national laws behind a directive |
+| Anything else | any ID above | `get_relations` | everything linked to it |
+
+A CELEX number reads left to right: `3` legislation, `2024` year, `R` regulation (`L` directive, `D` decision), `1689` number.
+
+From a name to the vote that passed it:
+
+```python
+law = client.resolve("AI Act Article 4")
+celex, article = law["celex"], law["unit_address"]    # 32024R1689, art_4
+
+text = client.get_text(celex, address=article)["wording"]["text"]
+
+act = client.get_act(celex, sections="")
+reference = act["procedures"]["stated_on_the_act"][0]["procedure"]    # 2021-0106
+procedure = client.get_procedure(reference, sections="")
+
+vote = client.search_votes(query="Artificial Intelligence Act")["votes"][0]
+print(vote["date"], vote["favor"], vote["against"])    # 2024-03-13 523 46
+```
+
 ## What you can ask
 
 | | Python | TypeScript |
@@ -99,6 +136,16 @@ Any other MCP client: `https://regelex.com/mcp`. No key, no install.
 Procedures are long. `get_procedure(reference, sections="")` returns the short version.
 
 Every read endpoint in the [API docs](https://regelex.com/developers) has a method.
+
+## Questions
+
+**Is there an API for EUR-Lex?** Regelex serves the legal texts published on EUR-Lex as JSON, split into articles, with the versions and amendments we hold. It takes the same CELEX numbers and ECLIs. Regelex is independent of the EU.
+
+**How do I give an AI agent EU law?** Connect the MCP server at `https://regelex.com/mcp`, or use an SDK for RAG. `check_citation` tests whether an article exists and a quote matches, so an agent can catch made-up citations.
+
+**Which laws are in it?** GDPR, AI Act, DSA, DMA, NIS2, DORA, Cyber Resilience Act, Data Act, MiCA, CSRD, EUDR and the rest of EU legislation we hold, plus court judgments, legislative procedures and [national law](https://regelex.com/developers).
+
+**Where does the data come from?** The EU Publications Office, the European Parliament, the Council, the Commission and national gazettes. Each answer names its source.
 
 ## API key
 
