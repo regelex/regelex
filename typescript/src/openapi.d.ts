@@ -24,6 +24,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/case": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read one case before the EU courts: its state, documents, sittings and related cases.
+         * @description Read one case before the EU courts: its state, documents, sittings and related cases.
+         */
+        get: operations["getCourtCase"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find cases before the EU courts by state, court, lodging date and the act concerned.
+         * @description Find cases before the EU courts by state, court, lodging date and the act concerned.
+         */
+        get: operations["findCourtCases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/changes": {
         parameters: {
             query?: never;
@@ -276,6 +316,26 @@ export interface paths {
          * @description A document of the Council of the European Union (a working document, not law) as JSON: what the Council's documents site and the document's first page state, its LIMITE marking as printed, and its wording, whole or one unit, with the format it was read from.
          */
         get: operations["getCouncilDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/court-calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the EU courts' hearings, Advocate General's opinions and judgments by day.
+         * @description Read the EU courts' hearings, Advocate General's opinions and judgments by day.
+         */
+        get: operations["getCourtCalendar"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1013,6 +1073,17 @@ export interface components {
              * @description Official source URL for this change.
              */
             url: string;
+        };
+        /** ActConcernedByCase */
+        ActConcernedByCase: {
+            /** Celex */
+            celex: string;
+            /** Name */
+            name: string | null;
+            /** Page */
+            page: string | null;
+            /** Relation */
+            relation: string;
         };
         /** ActProcedureReference */
         ActProcedureReference: {
@@ -3664,6 +3735,101 @@ export interface components {
              */
             rulings?: components["schemas"]["AppealRuling"][] | null;
         };
+        /** CourtCalendar */
+        CourtCalendar: {
+            /** Date From */
+            date_from: string;
+            /** Date To */
+            date_to: string;
+            /** Events */
+            events: components["schemas"]["CourtCalendarEvent"][];
+            /** Read On */
+            read_on: string | null;
+            /** Source */
+            source: string;
+            /** Stated By */
+            stated_by: string;
+        };
+        /** CourtCalendarEvent */
+        CourtCalendarEvent: {
+            case: components["schemas"]["CourtCaseReference"];
+            /** Court */
+            court: string | null;
+            /** Day */
+            day: string;
+            /** Event */
+            event: string;
+            /** Formation */
+            formation: string | null;
+            /** Name */
+            name: string | null;
+            /** Room */
+            room: string | null;
+            /** Streamed */
+            streamed: boolean;
+            /** Subject */
+            subject: string | null;
+            /** Time */
+            time: string | null;
+        };
+        /** CourtCase */
+        CourtCase: {
+            /** Acts Concerned */
+            acts_concerned: components["schemas"]["ActConcernedByCase"][];
+            /** Api */
+            api: string;
+            /** Calendar */
+            calendar: components["schemas"]["CourtCalendarEvent"][];
+            /** Closed */
+            closed: string | null;
+            /** Court */
+            court: string;
+            /** Documents */
+            documents: components["schemas"]["CourtCaseDocument"][];
+            /** Documents Listed By The Court */
+            documents_listed_by_the_court: boolean;
+            /** Documents Read On */
+            documents_read_on: string | null;
+            /** Lodged */
+            lodged: string | null;
+            /** Name */
+            name: string | null;
+            /** Number */
+            number: string;
+            /** Page */
+            page: string | null;
+            /** Press Releases */
+            press_releases: components["schemas"]["CourtPressRelease"][];
+            /** Procedures */
+            procedures: components["schemas"]["CourtProcedure"][];
+            /** Read On */
+            read_on: string | null;
+            /** Related Cases */
+            related_cases: components["schemas"]["RelatedCourtCase"][];
+            /** Source */
+            source: string;
+            /** State */
+            state: ("pending" | "closed") | null;
+            /** State Label */
+            state_label: string;
+            /** Stated By */
+            stated_by: string;
+        };
+        /** CourtCaseDocument */
+        CourtCaseDocument: {
+            /** Celex */
+            celex: string | null;
+            /** Date */
+            date: string | null;
+            /** Ecli */
+            ecli: string | null;
+            /** Files */
+            files: components["schemas"]["CourtDocumentFile"][];
+            /** Kind */
+            kind: string | null;
+            /** Page */
+            page: string | null;
+        };
         /**
          * CourtCaseLinkEnd
          * @description A case before the Court of Justice of the European Union. Ask this answer for its links
@@ -3719,6 +3885,76 @@ export interface components {
              */
             stated?: string[] | null;
         };
+        /** CourtCaseReference */
+        CourtCaseReference: {
+            /** Api */
+            api: string;
+            /** Number */
+            number: string;
+            /** Page */
+            page: string | null;
+        };
+        /** CourtCases */
+        CourtCases: {
+            /** Cases */
+            cases: components["schemas"]["ListedCourtCase"][];
+            page: components["schemas"]["CourtCasesPage"];
+            /** Stated By */
+            stated_by: string;
+        };
+        /** CourtCasesPage */
+        CourtCasesPage: {
+            /** Limit */
+            limit: number;
+            /** Next Offset */
+            next_offset: number | null;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** CourtCaseSummary */
+        CourtCaseSummary: {
+            /** Api */
+            api: string;
+            /** Closed */
+            closed: string | null;
+            /** Court */
+            court: string;
+            /** Lodged */
+            lodged: string | null;
+            /** Name */
+            name: string | null;
+            /** Number */
+            number: string;
+            /** Page */
+            page: string | null;
+            /** Source */
+            source: string;
+            /** State */
+            state: ("pending" | "closed") | null;
+            /** State Label */
+            state_label: string;
+        };
+        /** CourtDocumentFile */
+        CourtDocumentFile: {
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "HTML" | "PDF";
+            /** Language */
+            language: string;
+            /** Url */
+            url: string;
+        };
+        /** CourtFile */
+        CourtFile: {
+            /** Language */
+            language: string;
+            /** Url */
+            url: string;
+        };
         /** CourtParties */
         CourtParties: {
             /**
@@ -3736,6 +3972,44 @@ export interface components {
              * @default null
              */
             stated?: string[] | null;
+        };
+        /** CourtPressRelease */
+        CourtPressRelease: {
+            /** Day */
+            day: string;
+            /** Files */
+            files: components["schemas"]["CourtFile"][];
+            /** Number */
+            number: string;
+            /** Summary */
+            summary: string | null;
+            /** Title */
+            title: string;
+        };
+        /** CourtProcedure */
+        CourtProcedure: {
+            /** Advocate General */
+            advocate_general: string | null;
+            /** Closed */
+            closed: string | null;
+            /** Formation */
+            formation: string | null;
+            /** Kinds Of Procedure */
+            kinds_of_procedure: string[];
+            /** Language */
+            language: string | null;
+            /** Lodged */
+            lodged: string | null;
+            /** Name */
+            name: string | null;
+            /** Number */
+            number: string;
+            /** Referring Court */
+            referring_court: string | null;
+            /** State */
+            state: ("pending" | "closed") | null;
+            /** Subjects */
+            subjects: string[];
         };
         /** CourtRecord */
         CourtRecord: {
@@ -5289,6 +5563,31 @@ export interface components {
              * @description Who publishes the record.
              */
             stated_by: string;
+        };
+        /** ListedCourtCase */
+        ListedCourtCase: {
+            /** Api */
+            api: string;
+            /** Closed */
+            closed: string | null;
+            /** Court */
+            court: string;
+            /** Lodged */
+            lodged: string | null;
+            /** Name */
+            name: string | null;
+            /** Number */
+            number: string;
+            /** Page */
+            page: string | null;
+            /** Relation To Act */
+            relation_to_act: string | null;
+            /** Source */
+            source: string;
+            /** State */
+            state: ("pending" | "closed") | null;
+            /** State Label */
+            state_label: string;
         };
         /** ListedFile */
         ListedFile: {
@@ -9456,6 +9755,22 @@ export interface components {
              */
             title?: string | null;
         };
+        /** RelatedCourtCase */
+        RelatedCourtCase: {
+            /** Api */
+            api: string;
+            /** Number */
+            number: string;
+            /** Page */
+            page: string | null;
+            /**
+             * Relation
+             * @enum {string}
+             */
+            relation: "joined_with" | "appealed_in" | "appeal_from" | "reviewed_in" | "review_of" | "transferred_to" | "transferred_from";
+            /** Relation Label */
+            relation_label: string;
+        };
         /** RelatedDocument */
         RelatedDocument: {
             /**
@@ -9653,6 +9968,11 @@ export interface components {
             /** Candidates */
             candidates?: components["schemas"]["ResolvedCandidate"][];
             /**
+             * Case
+             * @default null
+             */
+            case?: string | null;
+            /**
              * Celex
              * @default null
              */
@@ -9661,7 +9981,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "act" | "court_document" | "procedure" | "unresolved";
+            kind: "act" | "court_document" | "court_case" | "procedure" | "unresolved";
             /** Matched By */
             matched_by: string;
             /**
@@ -10068,6 +10388,12 @@ export interface components {
         SearchResponse: {
             /** Acts */
             acts: components["schemas"]["SearchDocument"][];
+            /**
+             * Cases
+             * @description Cases before the EU courts; present only when the query is a case number.
+             * @default null
+             */
+            cases?: components["schemas"]["CourtCaseSummary"][] | null;
             /**
              * Consultations
              * @description Present only when the query asks for consultations.
@@ -12369,6 +12695,180 @@ export interface operations {
             };
         };
     };
+    getCourtCase: {
+        parameters: {
+            query: {
+                /** @description The case number, for example C-328/25 or T-1077/23. */
+                number: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourtCase"];
+                };
+            };
+            /** @description Invalid request, including unknown or repeated scalar query keys, or an identifier requiring clarification. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The API key sent is not valid or has been revoked. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description No answer is currently available. This does not establish nonexistence. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too many requests. Wait for the Retry-After interval before retrying. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The service could not answer this request. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The service is busy or unavailable. Retry after the stated interval. */
+            503: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    findCourtCases: {
+        parameters: {
+            query?: {
+                /** @description CELEX number of an act or decision the Official Journal's notice of a new case names (cases since 2007). */
+                act?: string | null;
+                /** @description C Court of Justice, T General Court, F Civil Service Tribunal. */
+                court?: ("C" | "T" | "F") | null;
+                /** @description Maximum number of results returned in each applicable list. */
+                limit?: number;
+                /** @description First lodging date, inclusive. */
+                lodged_from?: string | null;
+                /** @description Last lodging date, inclusive. */
+                lodged_to?: string | null;
+                /** @description Number of results to skip, starting at zero. */
+                offset?: number;
+                /** @description Pending or closed cases only. */
+                state?: ("pending" | "closed") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourtCases"];
+                };
+            };
+            /** @description Invalid request, including unknown or repeated scalar query keys, or an identifier requiring clarification. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The API key sent is not valid or has been revoked. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description No answer is currently available. This does not establish nonexistence. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too many requests. Wait for the Retry-After interval before retrying. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The service could not answer this request. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The service is busy or unavailable. Retry after the stated interval. */
+            503: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     listChanges: {
         parameters: {
             query?: {
@@ -13460,6 +13960,89 @@ export interface operations {
             };
             /** @description Structured wording for this document exceeds the size served in one response; request plain text or a smaller passage. */
             413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too many requests. Wait for the Retry-After interval before retrying. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The service could not answer this request. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The service is busy or unavailable. Retry after the stated interval. */
+            503: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getCourtCalendar: {
+        parameters: {
+            query?: {
+                /** @description First day; today by default. */
+                date_from?: string | null;
+                /** @description Last day; four weeks after the first by default. */
+                date_to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourtCalendar"];
+                };
+            };
+            /** @description Invalid request, including unknown or repeated scalar query keys, or an identifier requiring clarification. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The API key sent is not valid or has been revoked. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description No answer is currently available. This does not establish nonexistence. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

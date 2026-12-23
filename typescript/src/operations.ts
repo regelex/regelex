@@ -31,6 +31,11 @@ export abstract class Operations {
     return this.get("/api/v1/commission-meetings", params);
   }
 
+  /** Find cases before the EU courts. */
+  findCourtCases(params: Params<"findCourtCases"> = {}): Promise<Result<"findCourtCases">> {
+    return this.get("/api/v1/cases", params);
+  }
+
   /** An act's metadata, status and versions. */
   getAct(params: Params<"getAct">): Promise<Result<"getAct">> {
     return this.get("/api/v1/act", params);
@@ -74,6 +79,16 @@ export abstract class Operations {
   /** A Council document and its text. */
   getCouncilDocument(params: Params<"getCouncilDocument">): Promise<Result<"getCouncilDocument">> {
     return this.get("/api/v1/council-document", params);
+  }
+
+  /** Hearings, opinions and judgments by day. */
+  getCourtCalendar(params: Params<"getCourtCalendar"> = {}): Promise<Result<"getCourtCalendar">> {
+    return this.get("/api/v1/court-calendar", params);
+  }
+
+  /** One court case: state, documents, sittings. */
+  getCourtCase(params: Params<"getCourtCase">): Promise<Result<"getCourtCase">> {
+    return this.get("/api/v1/case", params);
   }
 
   /** A Member of the European Parliament. */

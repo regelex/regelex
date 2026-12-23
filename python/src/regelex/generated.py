@@ -47,6 +47,13 @@ class ActChanged(TypedDict):
     changed_by: str
 
 
+class ActConcernedByCase(TypedDict):
+    celex: str
+    name: str | None
+    relation: str
+    page: str | None
+
+
 class ActProcedureReference(TypedDict):
     procedure: str
     stated_as: list[ProcedureReferenceStatement]
@@ -1057,6 +1064,60 @@ class CourtAppeal(TypedDict):
     not_fetched: NotRequired[list[str] | None]
 
 
+class CourtCalendar(TypedDict):
+    date_from: str
+    date_to: str
+    events: list[CourtCalendarEvent]
+    stated_by: str
+    source: str
+    read_on: str | None
+
+
+class CourtCalendarEvent(TypedDict):
+    day: str
+    time: str | None
+    event: str
+    name: str | None
+    court: str | None
+    formation: str | None
+    subject: str | None
+    room: str | None
+    streamed: bool
+    case: CourtCaseReference
+
+
+class CourtCase(TypedDict):
+    number: str
+    page: str | None
+    api: str
+    name: str | None
+    court: str
+    state: Literal["pending", "closed"] | None
+    state_label: str
+    lodged: str | None
+    closed: str | None
+    source: str
+    procedures: list[CourtProcedure]
+    related_cases: list[RelatedCourtCase]
+    acts_concerned: list[ActConcernedByCase]
+    calendar: list[CourtCalendarEvent]
+    documents: list[CourtCaseDocument]
+    press_releases: list[CourtPressRelease]
+    documents_listed_by_the_court: bool
+    stated_by: str
+    read_on: str | None
+    documents_read_on: str | None
+
+
+class CourtCaseDocument(TypedDict):
+    kind: str | None
+    date: str | None
+    celex: str | None
+    ecli: str | None
+    files: list[CourtDocumentFile]
+    page: str | None
+
+
 CourtCaseLinkEnd = TypedDict(
     "CourtCaseLinkEnd",
     {
@@ -1083,10 +1144,75 @@ class CourtCaseNumbers(TypedDict):
     reads: NotRequired[str | None]
 
 
+class CourtCaseReference(TypedDict):
+    number: str
+    page: str | None
+    api: str
+
+
+class CourtCaseSummary(TypedDict):
+    number: str
+    page: str | None
+    api: str
+    name: str | None
+    court: str
+    state: Literal["pending", "closed"] | None
+    state_label: str
+    lodged: str | None
+    closed: str | None
+    source: str
+
+
+class CourtCases(TypedDict):
+    cases: list[ListedCourtCase]
+    page: CourtCasesPage
+    stated_by: str
+
+
+class CourtCasesPage(TypedDict):
+    offset: int
+    limit: int
+    total: int
+    next_offset: int | None
+
+
+class CourtDocumentFile(TypedDict):
+    language: str
+    url: str
+    format: Literal["HTML", "PDF"]
+
+
+class CourtFile(TypedDict):
+    language: str
+    url: str
+
+
 class CourtParties(TypedDict):
     stated: NotRequired[list[str] | None]
     language: NotRequired[str | None]
     reads: NotRequired[str | None]
+
+
+class CourtPressRelease(TypedDict):
+    number: str
+    day: str
+    title: str
+    summary: str | None
+    files: list[CourtFile]
+
+
+class CourtProcedure(TypedDict):
+    number: str
+    name: str | None
+    state: Literal["pending", "closed"] | None
+    lodged: str | None
+    closed: str | None
+    language: str | None
+    formation: str | None
+    advocate_general: str | None
+    referring_court: str | None
+    kinds_of_procedure: list[str]
+    subjects: list[str]
 
 
 CourtRecord = TypedDict(
@@ -1767,6 +1893,20 @@ class ListPage(TypedDict):
     offset: int
     limit: int | None
     next_offset: int | None
+
+
+class ListedCourtCase(TypedDict):
+    number: str
+    page: str | None
+    api: str
+    name: str | None
+    court: str
+    state: Literal["pending", "closed"] | None
+    state_label: str
+    lodged: str | None
+    closed: str | None
+    source: str
+    relation_to_act: str | None
 
 
 class ListedFile(TypedDict):
@@ -3308,6 +3448,22 @@ class RegisteredOrganisation(TypedDict):
     named_by: str
 
 
+class RelatedCourtCase(TypedDict):
+    number: str
+    page: str | None
+    api: str
+    relation: Literal[
+        "joined_with",
+        "appealed_in",
+        "appeal_from",
+        "reviewed_in",
+        "review_of",
+        "transferred_to",
+        "transferred_from",
+    ]
+    relation_label: str
+
+
 RelatedDocument = TypedDict(
     "RelatedDocument",
     {
@@ -3394,10 +3550,11 @@ class RenumberedUnitComparison(TypedDict):
 class ResolveIdentifierResponse(TypedDict):
     asked: str
     resolved: bool
-    kind: Literal["act", "court_document", "procedure", "unresolved"]
+    kind: Literal["act", "court_document", "court_case", "procedure", "unresolved"]
     celex: NotRequired[str | None]
     work: NotRequired[str | None]
     procedure: NotRequired[str | None]
+    case: NotRequired[str | None]
     title: NotRequired[str | None]
     unit_address: NotRequired[str | None]
     regelex_url: NotRequired[str | None]
@@ -3547,6 +3704,7 @@ class SearchResponse(TypedDict):
     kinds: dict[str, int]
     wording: list[SearchPassage | DocumentSearchPassage]
     procedures: list[SearchProcedure]
+    cases: NotRequired[list[CourtCaseSummary] | None]
     consultations: NotRequired[list[SearchConsultation] | None]
     reads: NotRequired[str | None]
 

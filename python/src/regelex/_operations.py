@@ -18,6 +18,9 @@ from regelex.generated import (
     ConsultationsListResponse,
     ConsultationSubmissionResponse,
     CouncilDocumentResponse,
+    CourtCalendar,
+    CourtCase,
+    CourtCases,
     DocumentLinksResponse,
     IdentifiedMember,
     MemberProceduresPage,
@@ -109,6 +112,29 @@ class Operations:
             subject=subject,
             date_from=date_from,
             date_to=date_to,
+            offset=offset,
+            limit=limit,
+        )
+
+    def find_court_cases(
+        self,
+        *,
+        state: Literal["pending", "closed"] | None = None,
+        court: Literal["C", "T", "F"] | None = None,
+        act: str | None = None,
+        lodged_from: str | None = None,
+        lodged_to: str | None = None,
+        offset: int | None = None,
+        limit: int | None = None,
+    ) -> CourtCases:
+        """Find cases before the EU courts."""
+        return self._get(
+            "/api/v1/cases",
+            state=state,
+            court=court,
+            act=act,
+            lodged_from=lodged_from,
+            lodged_to=lodged_to,
             offset=offset,
             limit=limit,
         )
@@ -244,6 +270,29 @@ class Operations:
             "/api/v1/council-document",
             document=document,
             unit=unit,
+        )
+
+    def get_court_calendar(
+        self,
+        *,
+        date_from: str | None = None,
+        date_to: str | None = None,
+    ) -> CourtCalendar:
+        """Hearings, opinions and judgments by day."""
+        return self._get(
+            "/api/v1/court-calendar",
+            date_from=date_from,
+            date_to=date_to,
+        )
+
+    def get_court_case(
+        self,
+        number: str,
+    ) -> CourtCase:
+        """One court case: state, documents, sittings."""
+        return self._get(
+            "/api/v1/case",
+            number=number,
         )
 
     def get_member(
@@ -792,6 +841,29 @@ class AsyncOperations:
             limit=limit,
         )
 
+    async def find_court_cases(
+        self,
+        *,
+        state: Literal["pending", "closed"] | None = None,
+        court: Literal["C", "T", "F"] | None = None,
+        act: str | None = None,
+        lodged_from: str | None = None,
+        lodged_to: str | None = None,
+        offset: int | None = None,
+        limit: int | None = None,
+    ) -> CourtCases:
+        """Find cases before the EU courts."""
+        return await self._get(
+            "/api/v1/cases",
+            state=state,
+            court=court,
+            act=act,
+            lodged_from=lodged_from,
+            lodged_to=lodged_to,
+            offset=offset,
+            limit=limit,
+        )
+
     async def get_act(
         self,
         celex: str,
@@ -923,6 +995,29 @@ class AsyncOperations:
             "/api/v1/council-document",
             document=document,
             unit=unit,
+        )
+
+    async def get_court_calendar(
+        self,
+        *,
+        date_from: str | None = None,
+        date_to: str | None = None,
+    ) -> CourtCalendar:
+        """Hearings, opinions and judgments by day."""
+        return await self._get(
+            "/api/v1/court-calendar",
+            date_from=date_from,
+            date_to=date_to,
+        )
+
+    async def get_court_case(
+        self,
+        number: str,
+    ) -> CourtCase:
+        """One court case: state, documents, sittings."""
+        return await self._get(
+            "/api/v1/case",
+            number=number,
         )
 
     async def get_member(
